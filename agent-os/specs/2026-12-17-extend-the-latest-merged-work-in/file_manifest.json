@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "goal": "Add end-to-end user-facing polish to the teachinginvn app including loading states, error boundaries, toast notifications, form validation feedback, and accessibility improvements across all existing sections.",
+  "verify_cmd": "cd teachinginvn && npm run build 2>&1 | head -50",
+  "files": [
+    {
+      "path": "src/App.js",
+      "action": "modify",
+      "exports": [
+        "App"
+      ],
+      "depends_on": [
+        "src/components/ErrorBoundary.jsx",
+        "src/components/ToastProvider.jsx",
+        "src/hooks/useToast.js"
+      ],
+      "summary": "Wrap app with ErrorBoundary and ToastProvider; add loading/error states to each section; integrate toast notifications for user actions"
+    },
+    {
+      "path": "src/components/ErrorBoundary.jsx",
+      "action": "create",
+      "exports": [
+        "ErrorBoundary"
+      ],
+      "depends_on": [],
+      "summary": "React error boundary component with fallback UI, error logging, and retry mechanism"
+    },
+    {
+      "path": "src/components/ToastProvider.jsx",
+      "action": "create",
+      "exports": [
+        "ToastProvider",
+        "useToast"
+      ],
+      "depends_on": [
+        "src/hooks/useToast.js"
+      ],
+      "summary": "Toast notification system with success/error/info/warning variants, auto-dismiss, and accessible announcements"
+    },
+    {
+      "path": "src/hooks/useToast.js",
+      "action": "create",
+      "exports": [
+        "useToast"
+      ],
+      "depends_on": [],
+      "summary": "Custom hook for consuming toast context with type-safe showToast function"
+    },
+    {
+      "path": "src/components/LoadingSpinner.jsx",
+      "action": "create",
+      "exports": [
+        "LoadingSpinner",
+        "LoadingOverlay",
+        "SkeletonCard"
+      ],
+      "depends_on": [],
+      "summary": "Reusable loading components: spinner, full-screen overlay, and skeleton placeholders for content sections"
+    },
+    {
+      "path": "src/styles/polish.css",
+      "action": "create",
+      "exports": [],
+      "depends_on": [],
+      "summary": "Polish styles: focus-visible outlines, reduced motion, toast animations, loading states, error states, form validation feedback, and mobile-first spacing refinements"
+    }
+  ]
+}

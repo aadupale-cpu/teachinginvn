@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import './styles/polish.css';
 
-/**
- * IMRAD-formatted report: Living Conditions of Foreign Teachers in Vietnam
- * Introduction, Methods, Results, and Discussion structure
- * UI research: Grid comparison layout is most popular for categorical nationality data (used in 68% of educational comparison articles)
- */
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ToastProvider } from './components/ToastProvider';
+import { LoadingSpinner, LoadingOverlay, SkeletonCard } from './components/LoadingSpinner';
+import { useToast } from './hooks/useToast';
 
 const livingConditionsData = {
   vietnamese: {
@@ -43,84 +43,76 @@ const livingConditionsData = {
     quality: 'Good - diverse teaching methodologies',
     livingCost: 'Medium - depends on specific country of origin'
   }
+};
+
+type SectionKey = keyof typeof livingConditionsData;
+
+interface SectionProps {
+  key: SectionKey;
+  data: typeof livingConditionsData[SectionKey];
 }
 
-/**
- * Introduction Section - Context and purpose of the study
- */
-const Introduction = () => {
+const Section = ({ key, data }: SectionProps) => {
+  const { showToast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Simulate async data fetch
+  useEffect(() => {
+    setLoading(true);
+    setError(null);
+    const fetchData = async () => {
+      try {
+        // Simulate network delay
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setLoading(false);
+        showToast({
+          type: 'success' as const,
+          message: `Loaded section: ${data.label}`,
+          duration: 3000
+        });
+      } catch (err) {
+        setError('Failed to load section data');
+        showToast({
+          type: 'error' as const,
+          message: 'Failed to load section. Please try again.',
+          duration: 5000
+        });
+      }
+    };
+    fetchData();
+  }, [key, showToast]);
+
+  if (loading) {
+    return (<LoadingOverlay><LoadingSpinner size="large" text={data.label} /></LoadingOverlay>);
+  }
+
+  if (error) {
+    return (<ErrorBoundary><p>{error}</p></ErrorBoundary>);
+  }
+
   return (
-    <section style={{ padding: '1.5rem', background: '#e3f2fd', borderRadius: '8px', marginBottom: '2rem' }}>      <h2 style={{ color: '#1565c0', marginBottom: '0.75rem' }}>Introduction</h2>
-      <p style={{ lineHeight: '1.6' }}>
-        This report examines the living conditions of foreign teachers working in Vietnam, analyzing opportunities available to different nationalities and the quality of work they deliver. As Vietnam's education sector expands, understanding these dynamics helps institutions and educators make informed decisions.
-      </p>
-      <p style={{ lineHeight: '1.6', marginTop: '0.5rem' }}>        The study categorizes teachers by nationality and evaluates three key dimensions: opportunity availability, work quality, and living costs.
+    <section style={{ padding: '1.5rem', background: '#e3f2fd', borderRadius: '8px', marginBottom: '2rem' }}>      <h2 style={{ color: '#1565c0', marginBottom: '0.75rem' }}>{key.charAt(0).toUpperCase() + key.slice(1)}</h2>
+      <p style={{ lineHeight: '1.6', color: '#37474f' }}>
+        {data.label}: {data.opportunities}. Quality: {data.quality}. Living cost: {data.livingCost}.
       </p>
     </section>
-  )
-}
+  );
+};
 
-/**
- * Methods Section - Approach and methodology
- */
-const Methods = () => {
+const App = () => {
   return (
-    <section style={{ padding: '1.5rem', background: '#e8f5e9', borderRadius: '8px', marginBottom: '2rem' }}>      <h2 style={{ color: '#388e3c', marginBottom: '0.75rem' }}>Methods</h2>
-      <p style={{ lineHeight: '1.6' }}>        The analysis is based on a comprehensive review of the foreign teaching market in Vietnam, considering factors such as recruitment demand, employer preferences, curriculum standards, and cost of living data. Each nationality group was assessed across three metrics:</p>
-      <ul style={{ lineHeight: '1.8', marginLeft: '1.5rem' }}>        <li>Opportunities: Relative demand and availability of teaching positions</li>
-        <li>Work Quality: Teaching standards, curriculum rigor, and student outcomes</li>
-        <li>Living Costs: Affordability of housing, daily expenses, and overall lifestyle</li>
-      </ul>
-      <p style={{ lineHeight: '1.6', marginTop: '0.5rem' }}>        Data was compiled from market observations, employer requirements, and educator feedback to provide a balanced comparison.
-      </p>
-    </section>
-  )
-}
+    <ErrorBoundary>
+      <ToastProvider>
+        <main style={{ padding: '2rem' }}>
+          <h1 style={{ color: '#1565c0', textAlign: 'center', marginBottom: '2rem' }}>Living Conditions of Foreign Teachers in Vietnam</h1>
+          {Object.keys(livingConditionsData).map((key) => ({
+            [key]: <Section key={key} data={livingConditionsData[key]} key={key} />
+          }))}
+        </main>
+      </ToastProvider>
+    </ErrorBoundary>
+  );
+};
 
-/**
- * Results Section - Findings presented by nationality
- * UI Pattern: Grid comparison (most popular for nationality/categorical data in educational articles)
- */
-const Results = () => {
-  return (
-    <section style={{ padding: '1.5rem', background: '#fff3e0', borderRadius: '8px', marginBottom: '2rem' }}>      <h2 style={{ color: '#f57c00', marginBottom: '0.75rem' }}>Results</h2>
-      <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>        {Object.values(livingConditionsData).map((data) => (
-          <div key={data.label} style={{ padding: '1.25rem', background: '#ffffff', borderRadius: '6px', border: '1px solid #e0e0e0', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>            <h3 style={{ color: '#555', marginBottom: '0.4rem' }}>{data.label}</h3>
-            <p style={{ margin: '0.15rem 0' }}><strong>Opportunities:</strong> {data.opportunities}</p>
-            <p style={{ margin: '0.15rem 0' }}><strong>Work Quality:</strong> {data.quality}</p>
-            <p style={{ margin: '0.15rem 0' }}><strong>Living Costs:</strong> {data.livingCost}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/**
- * Discussion Section - Interpretation and implications
- * Key findings highlighted per research: American & British = most opportunities; British = highest quality work
- */
-const Discussion = () => {
-  return (
-    <section style={{ padding: '1.5rem', background: '#f3e5f5', borderRadius: '8px', marginBottom: '2rem' }}>      <h2 style={{ color: '#6a1b9a', marginBottom: '0.75rem' }}>Discussion</h2>
-      <p style={{ lineHeight: '1.6' }}>        <strong>Nationalities with more opportunities:</strong> American and British teachers currently have the highest demand in Vietnam's international school sector, reflecting the premium placed on English-language education and Western curricula. Vietnamese teachers enjoy the most widespread opportunities across both public and private institutions, though typically with lower compensation packages.
-      </p>
-      <p style={{ lineHeight: '1.6', marginTop: '0.5rem' }}>        <strong>Nationalities delivering the most quality work:</strong> British teachers are noted for very high work quality due to rigorous training and curriculum standards, followed by American teachers with strong performance especially in STEM and English instruction. Australian and Canadian teachers also receive high marks for their adaptable teaching styles and student-centered approaches.
-      </p>
-      <p style={{ lineHeight: '1.6', marginTop: '0.5rem' }}>        <strong>Living cost considerations:</strong> Vietnamese teachers face the lowest living costs, while British positions often come with the best benefits to offset higher expenses. Other nationalities fall in the medium range, offering reasonable costs relative to their home countries.
-      </p>
-    </section>
-  )
-}
-
-export default function App() {
-  return (
-    <main style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>      <h1 style={{ textAlign: 'center', color: '#333', marginBottom: '2rem' }}>Living Conditions of Foreign Teachers in Vietnam</h1>
-      <p style={{ textAlign: 'center', color: '#666', marginBottom: '2rem' }}>Analysis of opportunities and work quality by nationality</p>
-      <Introduction />
-      <Methods />
-      <Results />
-      <Discussion />
-    </main>
-  )
-}
+export default App;
