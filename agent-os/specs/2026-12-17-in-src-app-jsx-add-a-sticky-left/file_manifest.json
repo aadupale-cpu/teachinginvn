@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "goal": "Add a responsive Table of Contents sidebar (desktop sticky left, mobile bottom drawer) with IntersectionObserver-based active section highlighting and sessionStorage scroll persistence to src/App.jsx",
+  "verify_cmd": "node --check src/App.jsx",
+  "files": [
+    {
+      "path": "src/App.jsx",
+      "action": "modify",
+      "exports": [
+        "App"
+      ],
+      "depends_on": [],
+      "summary": "Add TOC sidebar/drawer component with IntersectionObserver, sessionStorage persistence, responsive hamburger toggle, and IMRAD section navigation using existing CSS variables"
+    }
+  ]
+}
